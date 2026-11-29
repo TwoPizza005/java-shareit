@@ -278,8 +278,8 @@ class ShareItBookingFlowTest {
                 .andExpect(jsonPath("$", hasSize(3)));
 
         mvc.perform(get("/bookings/owner").header(HEADER, booker).param("state", "ALL"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(0)));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error", containsString("нет ни одной вещи")));
     }
 
     @Test
@@ -304,6 +304,7 @@ class ShareItBookingFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lastBooking").doesNotExist())
                 .andExpect(jsonPath("$.nextBooking").doesNotExist());
+
     }
 
     @Test
@@ -327,16 +328,20 @@ class ShareItBookingFlowTest {
                         .header(HEADER, booker)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("text", "Ещё не вернул"))))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error", containsString("завершения")));
 
         long finished = seedFinishedBooking(booker, itemId);
-        jdbc.update("UPDATE bookings SET status = 'REJECTED' WHERE id = ?", finished);
-        mvc.perform(post("/items/" + itemId + "/comment")
+
+        // отдельно: на другой вещи у этого пользователя бронь лишь отклонена -> 403
+        long secondItem = createItem(owner, "Точило", "Станок для заточки", true);
+        long rejected = seedFinishedBooking(booker, secondItem);
+        jdbc.update("UPDATE bookings SET status = 'REJECTED' WHERE id = ?", rejected);
+        mvc.perform(post("/items/" + secondItem + "/comment")
                         .header(HEADER, booker)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("text", "Отклонена — отзыва нет"))))
                 .andExpect(status().isForbidden());
-        jdbc.update("UPDATE bookings SET status = 'APPROVED' WHERE id = ?", finished);
 
         mvc.perform(post("/items/" + itemId + "/comment")
                         .header(HEADER, booker)
@@ -345,7 +350,8 @@ class ShareItBookingFlowTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.text").value("Брал в аренду — работает отлично"))
                 .andExpect(jsonPath("$.itemId").value(itemId))
-                .andExpect(jsonPath("$.author.id").value(booker));
+                .andExpect(jsonPath("$.authorName").value("Арендатор"))
+                .andExpect(jsonPath("$.authorId").value(booker));
 
         mvc.perform(post("/items/" + itemId + "/comment")
                         .header(HEADER, booker)

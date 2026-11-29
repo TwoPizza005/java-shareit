@@ -74,9 +74,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @Query("SELECT b FROM Booking b WHERE b.item.id IN :itemIds")
     List<Booking> findAllByItemIds(@Param("itemIds") Collection<Long> itemIds);
 
-    /** оставлял ли пользователь эту вещь в аренду и завершилась ли она */
-    boolean existsByItem_IdAndBooker_IdAndStatusAndEndLessThan(Long itemId,
-                                                               Long userId,
-                                                               BookingStatus status,
-                                                               LocalDateTime now);
+    /** бронирования этой вещи этим пользователем: нужны для разрешения отзыва */
+    List<Booking> findAllByItem_IdAndBooker_Id(Long itemId, Long userId);
 }

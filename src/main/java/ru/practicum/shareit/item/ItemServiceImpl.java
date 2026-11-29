@@ -97,10 +97,16 @@ public class ItemServiceImpl implements ItemService {
         if (userId.equals(item.getOwner())) {
             throw new ForbiddenException("Нельзя оставить отзыв на собственную вещь");
         }
-        boolean rentedEarlier = bookingRepository.existsByItem_IdAndBooker_IdAndStatusAndEndLessThan(
-                itemId, userId, BookingStatus.APPROVED, LocalDateTime.now());
-        if (!rentedEarlier) {
-            throw new ForbiddenException("Отзыв может оставить только пользователь, завершивший аренду этой вещи");
+        LocalDateTime now = LocalDateTime.now();
+        List<Booking> mine = bookingRepository.findAllByItem_IdAndBooker_Id(itemId, userId);
+        boolean returned = mine.stream().anyMatch(b -> b.getStatus() == BookingStatus.APPROVED
+                && b.getEnd().isBefore(now));
+        if (!returned) {
+            boolean stillRented = mine.stream().anyMatch(b -> b.getStatus() == BookingStatus.APPROVED);
+            if (stillRented) {
+                throw new BadRequestException("Отзыв можно оставить только после завершения аренды");
+            }
+            throw new ForbiddenException("Отзыв может оставить только пользователь, бравший вещь в аренду");
         }
         Comment comment = commentRepository.save(new Comment(dto.getText().strip(), item, author));
         return ItemMapper.toCommentDto(comment);

@@ -6,7 +6,6 @@ import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Comment;
 import ru.practicum.shareit.item.model.Item;
-import ru.practicum.shareit.user.UserMapper;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -69,7 +68,8 @@ public final class ItemMapper {
         dto.setItemId(comment.getItem() == null ? null : comment.getItem().getId());
         dto.setCreated(comment.getCreated());
         if (comment.getAuthor() != null) {
-            dto.setAuthor(UserMapper.toUserDto(comment.getAuthor()));
+            dto.setAuthorId(comment.getAuthor().getId());
+            dto.setAuthorName(comment.getAuthor().getName());
         }
         return dto;
     }

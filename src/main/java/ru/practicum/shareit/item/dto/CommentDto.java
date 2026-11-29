@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import ru.practicum.shareit.user.dto.UserDto;
 
 import java.time.LocalDateTime;
 
@@ -20,7 +19,9 @@ public class CommentDto {
 
     private Long itemId;
 
-    private UserDto author;
+    private Long authorId;
+
+    private String authorName;
 
     private LocalDateTime created;
 }

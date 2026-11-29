@@ -105,6 +105,9 @@ public class BookingServiceImpl implements BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> getAllByItemOwner(Long userId, String state) {
         BookingState bookingState = BookingState.from(state);
+        if (!itemRepository.existsByOwner(userId)) {
+            throw new NotFoundException("У пользователя " + userId + " нет ни одной вещи");
+        }
         LocalDateTime now = LocalDateTime.now();
         List<Booking> bookings = switch (bookingState) {
             case CURRENT -> bookingRepository.findCurrentByItemOwner(userId, BookingStatus.APPROVED, now);
