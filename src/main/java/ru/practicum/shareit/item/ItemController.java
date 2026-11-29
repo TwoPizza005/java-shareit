@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 
 import java.util.List;
@@ -24,6 +25,7 @@ public class ItemController {
         return service.create(userId, dto);
     }
 
+    /** PATCH намеренно без @Valid: присылается только изменяемое поле */
     @PatchMapping("/{itemId}")
     public ItemDto update(@RequestHeader(USER_HEADER) Long userId,
                           @PathVariable Long itemId,
@@ -31,9 +33,11 @@ public class ItemController {
         return service.update(userId, itemId, dto);
     }
 
+    /** заголовок необязателен: без него вещь видят все, но без служебных полей владельца */
     @GetMapping("/{itemId}")
-    public ItemDto get(@PathVariable Long itemId) {
-        return service.getById(itemId);
+    public ItemDto get(@RequestHeader(value = USER_HEADER, required = false) Long userId,
+                       @PathVariable Long itemId) {
+        return service.getById(userId, itemId);
     }
 
     @GetMapping
@@ -44,5 +48,13 @@ public class ItemController {
     @GetMapping("/search")
     public List<ItemDto> search(@RequestParam String text) {
         return service.search(text);
+    }
+
+    @PostMapping("/{itemId}/comment")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CommentDto addComment(@RequestHeader(USER_HEADER) Long userId,
+                                 @PathVariable Long itemId,
+                                 @Valid @RequestBody CommentDto dto) {
+        return service.addComment(userId, itemId, dto);
     }
 }

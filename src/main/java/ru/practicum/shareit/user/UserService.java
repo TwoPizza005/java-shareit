@@ -16,4 +16,6 @@ public interface UserService {
     void delete(Long id);
 
     User getEntity(Long id);
+
+    boolean exists(Long id);
 }
