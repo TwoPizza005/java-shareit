@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public final class ItemMapper {
-
     private ItemMapper() {
     }
 
@@ -26,7 +25,6 @@ public final class ItemMapper {
     }
 
     public static Item toItem(ItemDto dto) {
-        // id намеренно не копируем: id из тела запроса перевёл бы save() в merge/update
         Item item = new Item();
         item.setName(dto.getName());
         item.setDescription(dto.getDescription());

@@ -22,12 +22,10 @@ import java.util.List;
 @RequestMapping("/bookings")
 @RequiredArgsConstructor
 public class BookingController {
-
     private static final String USER_HEADER = "X-Sharer-User-Id";
 
     private final BookingService service;
 
-    /** создать бронирование (статус WAITING) */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public BookingDto create(@RequestHeader(USER_HEADER) Long userId,
@@ -35,7 +33,6 @@ public class BookingController {
         return service.create(userId, request);
     }
 
-    /** подтвердить или отклонить бронирование — только владелец вещи */
     @PatchMapping("/{bookingId}")
     public BookingDto approve(@RequestHeader(USER_HEADER) Long userId,
                               @PathVariable Long bookingId,
@@ -49,14 +46,12 @@ public class BookingController {
         return service.getById(userId, bookingId);
     }
 
-    /** мои бронирования (я — арендатор) */
     @GetMapping
     public List<BookingDto> getAll(@RequestHeader(USER_HEADER) Long userId,
                                    @RequestParam(required = false, defaultValue = "ALL") String state) {
         return service.getAllByBooker(userId, state);
     }
 
-    /** бронирования всех моих вещей (я — владелец) */
     @GetMapping("/owner")
     public List<BookingDto> getAllForOwner(@RequestHeader(USER_HEADER) Long userId,
                                            @RequestParam(required = false, defaultValue = "ALL") String state) {

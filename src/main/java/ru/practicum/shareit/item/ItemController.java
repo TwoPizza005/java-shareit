@@ -13,7 +13,6 @@ import java.util.List;
 @RequestMapping("/items")
 @RequiredArgsConstructor
 public class ItemController {
-
     private static final String USER_HEADER = "X-Sharer-User-Id";
 
     private final ItemService service;
@@ -25,7 +24,6 @@ public class ItemController {
         return service.create(userId, dto);
     }
 
-    /** PATCH намеренно без @Valid: присылается только изменяемое поле */
     @PatchMapping("/{itemId}")
     public ItemDto update(@RequestHeader(USER_HEADER) Long userId,
                           @PathVariable Long itemId,
@@ -33,7 +31,6 @@ public class ItemController {
         return service.update(userId, itemId, dto);
     }
 
-    /** заголовок необязателен: без него вещь видят все, но без служебных полей владельца */
     @GetMapping("/{itemId}")
     public ItemDto get(@RequestHeader(value = USER_HEADER, required = false) Long userId,
                        @PathVariable Long itemId) {

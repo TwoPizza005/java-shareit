@@ -17,9 +17,6 @@ import ru.practicum.shareit.user.User;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Отзыв на вещь. Вспомогательная сущность, поэтому отдельного пакета не имеет.
- */
 @Entity
 @Table(name = "comments")
 @Getter
@@ -27,7 +24,6 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Comment {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")

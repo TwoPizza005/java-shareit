@@ -2,10 +2,6 @@ package ru.practicum.shareit.booking;
 
 import ru.practicum.shareit.exception.BadRequestException;
 
-/**
- * Значения параметра state в слое представления.
- * Отличаются от BookingStatus: это не статус брони, а фильтр выборки.
- */
 public enum BookingState {
     ALL,
     CURRENT,

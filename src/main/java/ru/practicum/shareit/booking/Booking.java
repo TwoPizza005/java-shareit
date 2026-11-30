@@ -27,17 +27,14 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Booking {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
     private Long id;
 
-    /** колонка start_time */
     @Column(name = "start_time", nullable = false)
     private LocalDateTime start;
 
-    /** колонка end_time */
     @Column(name = "end_time", nullable = false)
     private LocalDateTime end;
 

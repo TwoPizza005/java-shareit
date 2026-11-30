@@ -20,7 +20,6 @@ import java.util.Objects;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Item {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id")
@@ -35,7 +34,6 @@ public class Item {
     @Column(name = "available", nullable = false)
     private Boolean available;
 
-    /**владелец вещи — id пользователя (колонка называется owner_id) */
     @Column(name = "owner_id", nullable = false)
     private Long owner;
 

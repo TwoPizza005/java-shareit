@@ -10,12 +10,10 @@ import ru.practicum.shareit.user.dto.UserDto;
 
 import java.time.LocalDateTime;
 
-/** Ответ слоя бронирований. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookingDto {
-
     private Long id;
 
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")

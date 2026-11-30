@@ -11,7 +11,6 @@ import java.util.List;
 
 @Repository
 public interface CommentRepository extends JpaRepository<Comment, Long> {
-
     List<Comment> findAllByItemIdOrderByCreatedAsc(Long itemId);
 
     @Query("SELECT c FROM Comment c WHERE c.item.id IN :itemIds ORDER BY c.created ASC")

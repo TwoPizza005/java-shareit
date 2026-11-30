@@ -15,7 +15,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
-
     private static final String EMAIL_PATTERN = "^[A-Za-z0-9_+&*-]+(?:\\.[A-Za-z0-9_+&*-]+)*@"
             + "(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,7}$";
 
@@ -31,7 +30,6 @@ public class UserServiceImpl implements UserService {
             User saved = repository.save(UserMapper.toUser(dto));
             return UserMapper.toUserDto(saved);
         } catch (DataIntegrityViolationException e) {
-            // гонка двух параллельных create с одним email: уникальный индекс спасает ситуацию
             throw new ConflictException("Email уже занят: " + dto.getEmail());
         }
     }
@@ -77,7 +75,6 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден: " + id));
     }
 
-    /** PATCH присылает только изменяемое поле, поэтому аннотации DTO не срабатывают */
     private void validatePatch(UserDto dto) {
         if (dto.getName() != null && dto.getName().isBlank()) {
             throw new BadRequestException("Имя не может быть пустым");

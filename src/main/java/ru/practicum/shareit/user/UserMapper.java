@@ -3,7 +3,6 @@ package ru.practicum.shareit.user;
 import ru.practicum.shareit.user.dto.UserDto;
 
 public final class UserMapper {
-
     private UserMapper() {
     }
 

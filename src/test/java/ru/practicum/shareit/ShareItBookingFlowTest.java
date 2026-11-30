@@ -24,13 +24,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Сквозная проверка сценариев спринта add-bookings: БД через JPA, бронирования, отзывы.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 class ShareItBookingFlowTest {
-
     private static final String HEADER = "X-Sharer-User-Id";
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
@@ -156,6 +152,13 @@ class ShareItBookingFlowTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("itemId", itemId, "start", ISO.format(plusHours(1))))))
                 .andExpect(status().isBadRequest());
+
+        LocalDateTime truncated = LocalDateTime.now().withNano(0);
+        mvc.perform(post("/bookings")
+                        .header(HEADER, stranger)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bookingBody(itemId, truncated.plusSeconds(1), truncated.plusSeconds(2))))
+                .andExpect(status().isCreated());
 
         mvc.perform(post("/bookings")
                         .header(HEADER, booker)
@@ -304,7 +307,6 @@ class ShareItBookingFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.lastBooking").doesNotExist())
                 .andExpect(jsonPath("$.nextBooking").doesNotExist());
-
     }
 
     @Test
@@ -333,7 +335,6 @@ class ShareItBookingFlowTest {
 
         long finished = seedFinishedBooking(booker, itemId);
 
-        // отдельно: на другой вещи у этого пользователя бронь лишь отклонена -> 403
         long secondItem = createItem(owner, "Точило", "Станок для заточки", true);
         long rejected = seedFinishedBooking(booker, secondItem);
         jdbc.update("UPDATE bookings SET status = 'REJECTED' WHERE id = ?", rejected);
@@ -377,8 +378,6 @@ class ShareItBookingFlowTest {
         org.junit.jupiter.api.Assertions.assertEquals(BookingStatus.WAITING.name(), status);
     }
 
-    /* ---------------- helpers ---------------- */
-
     private long createUser(String name, String email) throws Exception {
         String body = mvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -415,7 +414,6 @@ class ShareItBookingFlowTest {
                 .andExpect(status().isOk());
     }
 
-    /** прямая вставка в БД: через API забронировать на прошедшее время нельзя */
     private long seedFinishedBooking(long userId, long itemId) {
         jdbc.update("INSERT INTO bookings (item_id, booker_id, status, start_time, end_time, created) "
                         + "VALUES (?, ?, 'APPROVED', ?, ?, ?)",

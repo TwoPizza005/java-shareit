@@ -12,11 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long> {
-
     @Override
     Optional<Booking> findById(Long id);
-
-    /* ---------- бронирования пользователя как арендатора ---------- */
 
     @Query("SELECT b FROM Booking b WHERE b.booker.id = :userId ORDER BY b.start DESC")
     List<Booking> findAllByBooker(@Param("userId") Long userId);
@@ -42,8 +39,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                      @Param("status") BookingStatus status,
                                      @Param("now") LocalDateTime now);
 
-    /* ---------- бронирования вещей пользователя как владельца ---------- */
-
     @Query("SELECT b FROM Booking b WHERE b.item.owner = :ownerId ORDER BY b.start DESC")
     List<Booking> findAllByItemOwner(@Param("ownerId") Long ownerId);
 
@@ -68,12 +63,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
                                         @Param("status") BookingStatus status,
                                         @Param("now") LocalDateTime now);
 
-    /* ---------- служебные ---------- */
-
-    /** все бронирования указанных вещей: нужно для lastBooking / nextBooking в выдаче вещей */
     @Query("SELECT b FROM Booking b WHERE b.item.id IN :itemIds")
     List<Booking> findAllByItemIds(@Param("itemIds") Collection<Long> itemIds);
 
-    /** бронирования этой вещи этим пользователем: нужны для разрешения отзыва */
     List<Booking> findAllByItem_IdAndBooker_Id(Long itemId, Long userId);
 }

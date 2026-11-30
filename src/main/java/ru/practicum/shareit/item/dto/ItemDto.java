@@ -20,10 +20,8 @@ public class ItemDto {
     @NotNull(message = "Поле available обязательно")
     private Boolean available;
 
-    /** запрос, в ответ на который появилась вещь (null, если вещь создана сама по себе) */
     private Long requestId;
 
-    /** заполняются только для владельца вещи */
     private BookingShortDto lastBooking;
 
     private BookingShortDto nextBooking;

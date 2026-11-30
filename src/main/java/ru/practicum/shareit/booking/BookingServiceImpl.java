@@ -13,12 +13,14 @@ import ru.practicum.shareit.item.model.Item;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserRepository;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
+    private static final Duration MAX_START_SKEW = Duration.ofSeconds(30);
 
     private final BookingRepository bookingRepository;
     private final ItemRepository itemRepository;
@@ -47,7 +49,7 @@ public class BookingServiceImpl implements BookingService {
         if (!end.isAfter(start)) {
             throw new BadRequestException("Время окончания бронирования должно быть позже времени начала");
         }
-        if (start.isBefore(LocalDateTime.now())) {
+        if (start.isBefore(LocalDateTime.now().minus(MAX_START_SKEW))) {
             throw new BadRequestException("Нельзя забронировать вещь на прошедшее время: " + start);
         }
 

@@ -7,10 +7,6 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-/**
- * Краткая сводка о бронировании: попадать в ответ целиком нельзя,
- * иначе ItemDto и BookingDto зациклятся друг на друге.
- */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

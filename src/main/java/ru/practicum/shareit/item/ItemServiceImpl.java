@@ -27,7 +27,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ItemServiceImpl implements ItemService {
-
     private final ItemRepository itemRepository;
     private final BookingRepository bookingRepository;
     private final CommentRepository commentRepository;
@@ -117,10 +116,6 @@ public class ItemServiceImpl implements ItemService {
                 .orElseThrow(() -> new NotFoundException("Вещь не найдена: " + itemId));
     }
 
-    /**
-     * Дополняет выдачу отзывами, а для владельца вещи — ещё и датами последней
-     * и ближайшей брони. Брони и отзывы читаются одним запросом на весь список.
-     */
     private List<ItemDto> enrich(List<Item> items, Long userId) {
         if (items.isEmpty()) {
             return List.of();
@@ -149,7 +144,6 @@ public class ItemServiceImpl implements ItemService {
         return result;
     }
 
-    /** самая поздняя из завершившихся подтверждённых бронирований */
     private BookingShortDto findLast(List<Booking> bookings, LocalDateTime now) {
         return bookings.stream()
                 .filter(b -> b.getStatus() == BookingStatus.APPROVED)
@@ -159,7 +153,6 @@ public class ItemServiceImpl implements ItemService {
                 .orElse(null);
     }
 
-    /** самая ранняя из ещё не начавшихся подтверждённых бронирований */
     private BookingShortDto findNext(List<Booking> bookings, LocalDateTime now) {
         return bookings.stream()
                 .filter(b -> b.getStatus() == BookingStatus.APPROVED)
@@ -169,7 +162,6 @@ public class ItemServiceImpl implements ItemService {
                 .orElse(null);
     }
 
-    /** PATCH присылает только изменяемое поле, поэтому аннотации DTO не срабатывают */
     private void validatePatch(ItemDto dto) {
         if (dto.getName() != null && dto.getName().isBlank()) {
             throw new BadRequestException("Название не может быть пустым");

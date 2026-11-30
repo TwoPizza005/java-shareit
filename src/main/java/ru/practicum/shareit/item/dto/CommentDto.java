@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CommentDto {
-
     private Long id;
 
     @NotBlank(message = "Текст отзыва не может быть пустым")
