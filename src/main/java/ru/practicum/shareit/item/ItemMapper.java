@@ -7,9 +7,6 @@ import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Comment;
 import ru.practicum.shareit.item.model.Item;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 public final class ItemMapper {
     private ItemMapper() {
     }
@@ -53,10 +50,6 @@ public final class ItemMapper {
                 booking.getStart(),
                 booking.getEnd(),
                 booking.getBooker() == null ? null : booking.getBooker().getId());
-    }
-
-    public static List<BookingShortDto> toBookingShortDtoList(List<Booking> bookings) {
-        return bookings.stream().map(ItemMapper::toBookingShortDto).collect(Collectors.toList());
     }
 
     public static CommentDto toCommentDto(Comment comment) {

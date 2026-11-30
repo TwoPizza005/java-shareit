@@ -26,7 +26,5 @@ public class ItemDto {
 
     private BookingShortDto nextBooking;
 
-    private List<BookingShortDto> bookings;
-
     private List<CommentDto> comments;
 }

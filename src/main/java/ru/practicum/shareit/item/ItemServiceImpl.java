@@ -137,7 +137,6 @@ public class ItemServiceImpl implements ItemService {
                 List<Booking> itemBookings = bookings.getOrDefault(item.getId(), List.of());
                 dto.setLastBooking(findLast(itemBookings, now));
                 dto.setNextBooking(findNext(itemBookings, now));
-                dto.setBookings(ItemMapper.toBookingShortDtoList(itemBookings));
             }
             result.add(dto);
         }

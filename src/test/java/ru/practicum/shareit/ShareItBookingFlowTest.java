@@ -58,7 +58,7 @@ class ShareItBookingFlowTest {
     }
 
     @Test
-    @DisplayName("Users: email уникален, невалидный email → 400")
+    @DisplayName("Users: email уникален, невалидный email -> 400")
     void usersValidation() throws Exception {
         mvc.perform(post("/users")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -297,7 +297,7 @@ class ShareItBookingFlowTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].lastBooking.id").value(finished))
                 .andExpect(jsonPath("$[0].nextBooking.id").value(future))
-                .andExpect(jsonPath("$[0].bookings", hasSize(2)));
+                .andExpect(jsonPath("$[0].lastBooking.bookerId").value(stranger));
 
         mvc.perform(get("/items").header(HEADER, booker))
                 .andExpect(status().isOk())
