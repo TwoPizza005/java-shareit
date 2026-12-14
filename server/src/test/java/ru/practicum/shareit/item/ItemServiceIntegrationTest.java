@@ -14,6 +14,8 @@ import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.dto.CommentDto;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.item.model.Item;
+import ru.practicum.shareit.request.ItemRequestService;
+import ru.practicum.shareit.request.dto.ItemRequestDto;
 import ru.practicum.shareit.user.User;
 import ru.practicum.shareit.user.UserRepository;
 import ru.practicum.shareit.user.UserService;
@@ -43,6 +45,9 @@ class ItemServiceIntegrationTest {
 
     @Autowired
     private BookingRepository bookingRepository;
+
+    @Autowired
+    private ItemRequestService requestService;
 
     private Long owner;
     private Long renter;
@@ -132,6 +137,24 @@ class ItemServiceIntegrationTest {
         blankName.setName("   ");
         assertThatThrownBy(() -> service.update(owner, itemId, blankName))
                 .isInstanceOf(BadRequestException.class);
+
+        ItemRequestDto request = new ItemRequestDto();
+        request.setDescription("Нужен инструмент-интегр");
+        Long requestId = requestService.create(owner, request).getId();
+
+        ItemDto answered = itemDto("Инструмент", "ответ на запрос", true);
+        answered.setRequestId(requestId);
+        Long answeredId = service.create(renter, answered).getId();
+
+        ItemDto rename = new ItemDto();
+        rename.setName("Инструмент после правки");
+
+        assertThat(service.update(renter, answeredId, rename).getRequestId()).isEqualTo(requestId);
+
+        ItemDto relink = new ItemDto();
+        relink.setRequestId(98_765L);
+
+        assertThat(service.update(renter, answeredId, relink).getRequestId()).isEqualTo(requestId);
 
         assertThatThrownBy(() -> service.update(42_4242L, itemId, patch))
                 .isInstanceOf(NotFoundException.class);
